@@ -1,4 +1,5 @@
 using _ARK_;
+using _UTIL_;
 using System;
 using System.Net;
 using System.Net.Sockets;
@@ -7,13 +8,13 @@ using UnityEngine;
 
 namespace _TERM_
 {
-    public partial class TermServer : MonoBehaviour
+    public partial class TermServer : ArkComponent1, IHomeTexts
     {
         static TermServer instance;
 
         [Header("External terminal")]
-        [SerializeField] KeyCode terminal_key = KeyCode.P;
-        [SerializeField, Range(0, ushort.MaxValue)] ushort port_cmd_override, port_log_override;
+        [SerializeField, NJField] KeyCode terminal_key = KeyCode.P;
+        [SerializeField, NJField, Range(0, ushort.MaxValue)] ushort port_cmd_override, port_log_override;
 
         TcpListener cmd_listener, log_listener;
         [SerializeField, Range(0, ushort.MaxValue)] int port_cmd, port_log;
@@ -39,24 +40,28 @@ namespace _TERM_
 
         //----------------------------------------------------------------------------------------------------------
 
-        private void Awake()
+        protected override void Awake()
         {
+            instance = this;
+
             Application.logMessageReceivedThreaded += OnUnityLog;
+
             DontDestroyOnLoad(gameObject);
+
+            base.Awake();
         }
 
         //----------------------------------------------------------------------------------------------------------
 
-        private void Start()
+        protected override void Start()
         {
+            base.Start();
+
             LoadRSettings();
-            LoadHSettings();
             StartServer();
 #if HAS_SGUI && HAS_TMPro
             InitSguiRuntimeSettings();
 #endif
-            NUCLEOR.delegates.OnApplicationFocus += () => LoadHSettings(log: false);
-            NUCLEOR.delegates.OnApplicationUnfocus += () => SaveHSettings(log: false);
         }
 
         //----------------------------------------------------------------------------------------------------------
@@ -124,13 +129,15 @@ namespace _TERM_
 
         //----------------------------------------------------------------------------------------------------------
 
-        void OnDestroy()
+        protected override void OnDestroy()
         {
+            Application.logMessageReceivedThreaded -= OnUnityLog;
+
+            base.OnDestroy();
+
 #if UNITY_EDITOR
             SaveRSettings();
 #endif
-            SaveHSettings();
-            Application.logMessageReceivedThreaded -= OnUnityLog;
             DisposeTerminalLauncher();
             StopServer();
 
