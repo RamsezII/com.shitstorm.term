@@ -21,30 +21,30 @@ namespace _TERM_
                 yield break;
             }
 
-            reader.Error(execution._error);
+            reader.Error(execution.error);
 
             if (reader.type != CmdTypes.Execute || reader.HasError || !execution.ready)
                 yield break;
 
-            if (execution._action != null)
+            if (execution.action != null)
             {
-                execution._action(context);
+                execution.action(context);
                 var esend = connection.ESend(new CmdClient.CmdResponse_result(null));
                 while (esend.MoveNext())
                     yield return 1;
             }
 
-            if (execution._function != null)
+            if (execution.function != null)
             {
-                string result = execution._function(context);
+                string result = execution.function(context);
                 var esend = connection.ESend(new CmdClient.CmdResponse_result(result));
                 while (esend.MoveNext())
                     yield return 1;
             }
 
-            if (execution._routine != null)
+            if (execution.routine != null)
             {
-                using var command_routine = execution._routine(context);
+                using var command_routine = execution.routine(context);
                 string routine_result = null;
                 bool cancelled = false;
                 bool failed = false;

@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using _ARK_;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 
@@ -14,7 +16,7 @@ namespace _TERM_.Tests
                 if (context.Reader.TryRead(out string output))
                 {
                     context.EnqueueArg(output);
-                    return new(static context => context.DequeueArg<string>());
+                    return CmdExecution.Function(static context => context.DequeueArg<string>());
                 }
 
                 context.Reader.Error($"expected argument");
@@ -37,7 +39,7 @@ namespace _TERM_.Tests
                 )
                 )
                     ) > 0)
-                    return new(function: static context =>
+                    return CmdExecution.Function(function: static context =>
                     {
                         StringBuilder sb = new();
                         foreach (var pair in context.dict_options)
@@ -53,7 +55,7 @@ namespace _TERM_.Tests
                     seconds = 0;
                 context.EnqueueArg(seconds);
 
-                return new(ERoutine);
+                return CmdExecution.Routine(ERoutine);
                 static IEnumerator<CmdStep> ERoutine(CmdContext context)
                 {
                     float timer = 0;
@@ -68,7 +70,7 @@ namespace _TERM_.Tests
 
             TermServer.root_namespace.AddCommand("wait_1second", static context =>
             {
-                return new(ERoutine);
+                return CmdExecution.Routine(ERoutine);
                 static IEnumerator<CmdStep> ERoutine(CmdContext context)
                 {
                     float timer = 0;
@@ -82,7 +84,7 @@ namespace _TERM_.Tests
 
             TermServer.root_namespace.AddCommand("prompt_test", static context =>
             {
-                return new(ERoutine);
+                return CmdExecution.Routine(ERoutine);
                 static IEnumerator<CmdStep> ERoutine(CmdContext context)
                 {
                     yield return CmdStep.Prompt("name: ", static reader =>
@@ -120,9 +122,74 @@ namespace _TERM_.Tests
                 {
                     context.Reader.TryRead(out string output);
                     context.EnqueueArg(output);
-                    return new(static context => context.DequeueArg<string>());
+                    return CmdExecution.Function(static context => context.DequeueArg<string>());
                 }
             );
+
+#if UNITY_EDITOR
+            TermServer.root_namespace.AddCommand(
+                name: "ITermArkComponents",
+                execution: static context =>
+                {
+                    var users = Object.FindObjectsByType<ArkComponent1>(FindObjectsInactive.Exclude).Where(ark => ark is ITermUser).Select(user => (ITermUser)user);
+
+                    bool scenePath_b = context.Reader.TryRead(out string scenePath);
+                    if (context.Reader.IsOnCompletion())
+                        context.Reader.AddCompletions(scenePath, users.Select(user => ((ArkComponent1)user).transform.GetPath(true)));
+
+                    if (!scenePath_b)
+                        return CmdExecution.Error($"Expected scene path");
+
+                    var user = users.FirstOrDefault(user => ((ArkComponent1)user).transform.GetPath(true).Equals(scenePath, System.StringComparison.OrdinalIgnoreCase));
+                    if (user == null)
+                        return CmdExecution.Error($"No {typeof(ArkComponent1)} at scene path '{scenePath}'");
+
+                    return user.TryCommand(context);
+                }
+            );
+
+            TermServer.root_namespace.AddCommand(
+                name: "IHomeTextByName",
+                execution: static context =>
+                {
+                    var users = Object.FindObjectsByType<ArkComponent1>(FindObjectsInactive.Exclude).Where(ark => ark is IHomeTexts).Select(user => (IHomeTexts)user);
+
+                    bool scenePath_b = context.Reader.TryRead(out string scenePath);
+                    if (context.Reader.IsOnCompletion())
+                        context.Reader.AddCompletions(scenePath, users.Select(user => ((ArkComponent1)user).transform.GetPath(true)));
+
+                    if (!scenePath_b)
+                        return CmdExecution.Error($"Expected scene path");
+
+                    var user = users.FirstOrDefault(user => ((ArkComponent1)user).transform.GetPath(true).Equals(scenePath, System.StringComparison.OrdinalIgnoreCase));
+                    if (user == null)
+                        return CmdExecution.Error($"No {typeof(ArkComponent1)} at scene path '{scenePath}'");
+
+                    bool cmd_b = context.Reader.TryRead(out string cmd);
+                    if (context.Reader.IsOnCompletion())
+                        context.Reader.AddCompletions(cmd, "Save", "Load");
+
+                    if (!cmd_b)
+                        return CmdExecution.Error($"Expected 'Save' or 'Load' command");
+
+                    switch (cmd.ToLowerInvariant())
+                    {
+                        case "load":
+                            user.LoadArkText(log: true);
+                            break;
+
+                        case "save":
+                            user.SaveArkText(log: true);
+                            break;
+
+                        default:
+                            return CmdExecution.Error($"Unexpected command '{cmd}'");
+                    }
+
+                    return CmdExecution.None();
+                }
+            );
+#endif
         }
     }
 }
