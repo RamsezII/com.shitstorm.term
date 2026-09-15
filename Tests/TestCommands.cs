@@ -175,11 +175,11 @@ namespace _TERM_.Tests
                     switch (cmd.ToLowerInvariant())
                     {
                         case "load":
-                            user.LoadArkText(log: true);
+                            user.LoadArkTexts(log: true);
                             break;
 
                         case "save":
-                            user.SaveArkText(log: true);
+                            user.SaveArkTexts(log: true);
                             break;
 
                         default:
