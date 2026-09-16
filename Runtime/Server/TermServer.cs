@@ -1,5 +1,4 @@
 using _ARK_;
-using _UTIL_;
 using System;
 using System.Net;
 using System.Net.Sockets;
@@ -8,13 +7,13 @@ using UnityEngine;
 
 namespace _TERM_
 {
-    public partial class TermServer : ArkComponent1, IHomeTexts
+    public partial class TermServer : ArkComponent2
     {
         static TermServer instance;
 
         [Header("External terminal")]
-        [SerializeField, NJField] KeyCode terminal_key = KeyCode.P;
-        [SerializeField, NJField, Range(0, ushort.MaxValue)] ushort port_cmd_override, port_log_override;
+        [SerializeField, RField] KeyCode terminal_key = KeyCode.P;
+        [SerializeField, UField, Range(0, ushort.MaxValue)] ushort port_cmd_override, port_log_override;
 
         TcpListener cmd_listener, log_listener;
         [SerializeField, Range(0, ushort.MaxValue)] int port_cmd, port_log;

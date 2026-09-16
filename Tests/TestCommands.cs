@@ -1,6 +1,4 @@
-﻿using _ARK_;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
@@ -125,71 +123,6 @@ namespace _TERM_.Tests
                     return CmdExecution.Function(static context => context.DequeueArg<string>());
                 }
             );
-
-#if UNITY_EDITOR
-            TermServer.root_namespace.AddCommand(
-                name: "ITermArkComponents",
-                execution: static context =>
-                {
-                    var users = Object.FindObjectsByType<ArkComponent1>(FindObjectsInactive.Exclude).Where(ark => ark is ITermUser).Select(user => (ITermUser)user);
-
-                    bool scenePath_b = context.Reader.TryRead(out string scenePath);
-                    if (context.Reader.IsOnCompletion())
-                        context.Reader.AddCompletions(scenePath, users.Select(user => ((ArkComponent1)user).transform.GetPath(true)));
-
-                    if (!scenePath_b)
-                        return CmdExecution.Error($"Expected scene path");
-
-                    var user = users.FirstOrDefault(user => ((ArkComponent1)user).transform.GetPath(true).Equals(scenePath, System.StringComparison.OrdinalIgnoreCase));
-                    if (user == null)
-                        return CmdExecution.Error($"No {typeof(ArkComponent1)} at scene path '{scenePath}'");
-
-                    return user.TryCommand(context);
-                }
-            );
-
-            TermServer.root_namespace.AddCommand(
-                name: "IHomeTextByName",
-                execution: static context =>
-                {
-                    var users = Object.FindObjectsByType<ArkComponent1>(FindObjectsInactive.Exclude).Where(ark => ark is IHomeTexts).Select(user => (IHomeTexts)user);
-
-                    bool scenePath_b = context.Reader.TryRead(out string scenePath);
-                    if (context.Reader.IsOnCompletion())
-                        context.Reader.AddCompletions(scenePath, users.Select(user => ((ArkComponent1)user).transform.GetPath(true)));
-
-                    if (!scenePath_b)
-                        return CmdExecution.Error($"Expected scene path");
-
-                    var user = users.FirstOrDefault(user => ((ArkComponent1)user).transform.GetPath(true).Equals(scenePath, System.StringComparison.OrdinalIgnoreCase));
-                    if (user == null)
-                        return CmdExecution.Error($"No {typeof(ArkComponent1)} at scene path '{scenePath}'");
-
-                    bool cmd_b = context.Reader.TryRead(out string cmd);
-                    if (context.Reader.IsOnCompletion())
-                        context.Reader.AddCompletions(cmd, "Save", "Load");
-
-                    if (!cmd_b)
-                        return CmdExecution.Error($"Expected 'Save' or 'Load' command");
-
-                    switch (cmd.ToLowerInvariant())
-                    {
-                        case "load":
-                            user.LoadArkTexts();
-                            break;
-
-                        case "save":
-                            user.SaveArkTexts();
-                            break;
-
-                        default:
-                            return CmdExecution.Error($"Unexpected command '{cmd}'");
-                    }
-
-                    return CmdExecution.None();
-                }
-            );
-#endif
         }
     }
 }
