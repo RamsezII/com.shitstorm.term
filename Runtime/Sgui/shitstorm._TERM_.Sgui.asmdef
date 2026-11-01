@@ -1,0 +1,33 @@
+{
+    "name": "shitstorm._TERM_.Sgui",
+    "rootNamespace": "_TERM_.Sgui",
+    "references": [
+        "GUID:ec96f6dc48fee4244bcebc247464e471",
+        "GUID:2a84e452762c9634994f1da664544658",
+        "GUID:0308a0376a5119646aa5084f7da0a023",
+        "GUID:84fa75d71d64bc04e87c47a81fe0ee9c",
+        "GUID:6055be8ebefd69e48b49212b09b47b2f"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "HAS_SGUI"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.ram16.sgui",
+            "expression": "",
+            "define": "HAS_SGUI"
+        },
+        {
+            "name": "Unity.TextMeshPro",
+            "expression": "",
+            "define": "HAS_TMPro"
+        }
+    ],
+    "noEngineReferences": false
+}

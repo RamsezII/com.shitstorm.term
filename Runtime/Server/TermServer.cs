@@ -3,20 +3,21 @@ using System;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace _TERM_
 {
     public partial class TermServer : ArkComponent2
     {
-        static TermServer instance;
+        [AutoStaticsCleanup] internal static TermServer instance;
 
         [Header("External terminal")]
         [SerializeField, RField] KeyCode terminal_key = KeyCode.P;
         [SerializeField, UField, Range(0, ushort.MaxValue)] ushort port_cmd_override, port_log_override;
 
         TcpListener cmd_listener, log_listener;
-        [SerializeField, Range(0, ushort.MaxValue)] int port_cmd, port_log;
+        [SerializeField, Range(0, ushort.MaxValue)] internal int port_cmd, port_log;
         CancellationTokenSource cancellation;
 
         //----------------------------------------------------------------------------------------------------------
@@ -58,9 +59,6 @@ namespace _TERM_
 
             LoadRSettings();
             StartServer();
-#if HAS_SGUI && HAS_TMPro
-            InitSguiRuntimeSettings();
-#endif
         }
 
         //----------------------------------------------------------------------------------------------------------
@@ -139,10 +137,6 @@ namespace _TERM_
 #endif
             DisposeTerminalLauncher();
             StopServer();
-
-#if HAS_SGUI
-            _SGUI_.OSView.onRuntimeSettingsPrompt.Remove(this);
-#endif
         }
     }
 }
