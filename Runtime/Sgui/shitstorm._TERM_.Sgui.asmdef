@@ -15,13 +15,13 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [
-        "HAS_SGUI"
+        "HAS_SGUI || HAS_SGUI_PACKAGE"
     ],
     "versionDefines": [
         {
             "name": "com.ram16.sgui",
             "expression": "",
-            "define": "HAS_SGUI"
+            "define": "HAS_SGUI_PACKAGE"
         },
         {
             "name": "Unity.TextMeshPro",
